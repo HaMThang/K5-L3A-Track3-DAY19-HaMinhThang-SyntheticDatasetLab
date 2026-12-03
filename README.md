@@ -34,3 +34,15 @@ Mở [`guide/index.html`](guide/index.html) trong trình duyệt (chạy offline
 "hiểu thêm" có tương tác, công cụ, cách nộp, **24 tài liệu đọc thêm** và hỏi đáp.
 
 [![Guide tương tác LAB 19](assets/guide-preview.png)](guide/index.html)
+
+## Thực hành trong repo này
+
+- [Kế hoạch thực hành](KE_HOACH_THUC_HANH.md): các bước và tiêu chí hoàn thành.
+- [Hướng dẫn thực hành](HUONG_DAN_THUC_HANH.md): chạy pipeline hoặc giao diện local để sinh, chấm và lọc dataset bằng Ollama.
+- Môi trường thứ hai: xếp lịch cuộc hẹn bằng Claude API tại [giao diện riêng](http://127.0.0.1:8878/appointments); cấu hình key và hướng dẫn ở mục 9 của [hướng dẫn thực hành](HUONG_DAN_THUC_HANH.md).
+
+Mã thực hành nằm trong `src/`; dữ liệu và thống kê được lưu trong `data/run/` sau khi chạy `python src/generate.py`, hoặc trong `data/runs/` khi chạy `python src/webapp.py` và tạo batch từ giao diện.
+
+Batch mẫu đã chạy với `qwen3.5:4b` (seed 19, 10 task × 3 lượt): 30/30 PASS, 0 lỗi gọi model, 10/10 task có ít nhất một PASS; thời gian chạy khoảng 9 phút 38 giây. Kết quả nằm ở [`data/run/summary.json`](data/run/summary.json). Batch này không sinh mẫu FAIL tự nhiên; các ca verifier mô phỏng được lưu riêng ở `data/run/red_team_cases.jsonl`, không tính là dữ liệu do model sinh.
+
+Batch xếp lịch đã chạy với Claude Haiku 5.5 (seed 29, 10 task × 2 lượt): 19/20 PASS, 1 FAIL do chọn slot không hợp lệ, 0 lỗi API; cả 10 task đều có ít nhất một PASS. Batch dùng 18,050 input token và 1,198 output token. Dataset nằm trong [`data/appointments/runs/haiku-20261203-seed29`](data/appointments/runs/haiku-20261203-seed29); file đã gộp output trùng trong cùng task có 10 dòng.

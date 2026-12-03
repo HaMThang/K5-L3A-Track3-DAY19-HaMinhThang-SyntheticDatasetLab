@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LAB 19 · Dataset Studio</title>
+  <style>
+    :root{color-scheme:dark;--bg:#10131b;--panel:#191e29;--panel2:#202736;--ink:#f2f4fa;--muted:#aab3c5;--line:#313b4c;--blue:#7cb9ff;--mint:#77e0be;--amber:#ffd27a;--red:#ff8f98;--radius:18px;font-family:Inter,Segoe UI,system-ui,sans-serif}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -15%,#23365c 0,transparent 45%),var(--bg);color:var(--ink);min-height:100vh}
+    main{max-width:1100px;margin:auto;padding:42px 24px 64px}.eyebrow{color:var(--mint);font:700 12px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}h1{font-size:clamp(32px,5vw,50px);line-height:1.06;margin:10px 0 12px;letter-spacing:-.04em}.intro{max-width:750px;color:var(--muted);font-size:16px;line-height:1.6;margin:0 0 26px}
+    .flow,.panel{background:linear-gradient(145deg,rgba(29,36,50,.96),rgba(21,26,37,.96));border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 18px 50px #0003}.flow{padding:22px;margin-bottom:18px}.flow h2,.panel h2{font-size:17px;margin:0 0 16px}.nodes{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;align-items:stretch}.node{position:relative;min-height:122px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px;transition:.25s}.node b{display:block;font-size:16px;margin:0 0 8px}.node p{color:var(--muted);font-size:13px;line-height:1.45;margin:0}.node .num{font:700 11px ui-monospace,monospace;color:var(--blue);margin-bottom:12px}.node:not(:last-child):after{content:"→";position:absolute;right:-23px;top:43%;color:#77849c;font-size:20px}.node.active{border-color:var(--mint);box-shadow:0 0 0 1px #77e0be55,0 0 28px #77e0be1a}.node.done{border-color:#77e0be88}.flowfoot{font-size:12px;color:var(--muted);margin-top:13px}
+    .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}.panel{padding:22px}.fieldgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:7px}.field.wide{grid-column:1/-1}label{font-size:12px;color:var(--muted);font-weight:650}input,select{width:100%;border:1px solid var(--line);background:#111722;color:var(--ink);border-radius:10px;padding:12px;font:inherit;outline:none}input:focus,select:focus{border-color:var(--blue)}.hint{color:#828da1;font-size:11px;line-height:1.4}.actions{display:flex;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}button{background:var(--mint);color:#10211d;border:0;border-radius:10px;padding:12px 18px;font:inherit;font-weight:750;font-size:14px;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.status{color:var(--muted);font-size:13px;line-height:1.5}.bar{height:8px;background:#10151f;border-radius:99px;overflow:hidden;margin:12px 0}.bar span{height:100%;width:0;display:block;background:linear-gradient(90deg,var(--blue),var(--mint));transition:width .25s}
+    .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{border:1px solid var(--line);background:#131a26;border-radius:12px;padding:14px}.stat b{font-size:23px;display:block;margin-top:5px}.stat span{font-size:11px;color:var(--muted)}.files{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.files a{font-size:12px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--blue);text-decoration:none}.files a:hover{background:var(--panel2)}.notice{padding:11px 13px;border-left:3px solid var(--amber);background:#ffd27a12;border-radius:0 9px 9px 0;color:var(--muted);font-size:12px;line-height:1.45;margin-top:15px}.error{color:var(--red)}.foot{color:#788398;font-size:11px;margin-top:19px}
+    @media(max-width:760px){main{padding:28px 16px}.nodes{grid-template-columns:1fr 1fr;gap:12px}.node:not(:last-child):after{display:none}.grid{grid-template-columns:1fr}.panel{padding:18px}}
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Track 3 · Synthetic data & trajectories</div>
+  <h1>LAB 19 · Dataset Studio</h1>
+  <p class="intro">Chọn model và quy mô batch, nhấn tạo dữ liệu. Giao diện sẽ gọi Ollama trên máy này, chấm từng câu trả lời bằng verifier trong repo, rồi lưu các mẫu đã lọc để bạn tải xuống.</p>
+
+  <section class="flow" aria-label="Luồng xử lý dataset">
+    <h2>Luồng của hệ thống</h2>
+    <div class="nodes" id="nodes">
+      <article class="node" data-node="task"><div class="num">01 · ENVIRONMENT</div><b>Tạo task</b><p>Sinh bài toán ổn định theo seed và giữ đáp án tham chiếu nội bộ.</p></article>
+      <article class="node" data-node="model"><div class="num">02 · MODEL</div><b>Ollama sinh</b><p>Model giải nhiều lượt cho mỗi task; lưu output và cấu hình.</p></article>
+      <article class="node" data-node="verify"><div class="num">03 · VERIFIER</div><b>Chấm tự động</b><p>Kiểm tra đúng một dòng ANSWER và đối chiếu đáp án.</p></article>
+      <article class="node" data-node="filter"><div class="num">04 · DATASET</div><b>Lọc & lưu</b><p>Xuất mẫu PASS, mẫu FAIL, lỗi gọi model và báo cáo.</p></article>
+    </div>
+    <div class="flowfoot" id="flowStatus">Chưa có batch đang chạy.</div>
+  </section>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Thiết lập batch</h2>
+      <form id="runForm">
+        <div class="fieldgrid">
+          <div class="field wide"><label for="model">Model đã cài trong Ollama</label><select id="model" required><option value="">Đang tìm model…</option></select><span class="hint">Model được phát hiện từ Ollama đang chạy, dùng thư mục model trên máy bạn.</span></div>
+          <div class="field"><label for="tasks">Số task</label><input id="tasks" type="number" min="1" max="200" value="10" required></div>
+          <div class="field"><label for="samples">Lượt sinh mỗi task</label><input id="samples" type="number" min="1" max="10" value="3" required></div>
+          <div class="field"><label for="seed">Seed</label><input id="seed" type="number" value="19" required></div>
+          <div class="field"><label for="temperature">Temperature</label><input id="temperature" type="number" min="0" max="2" step="0.1" value="0.7" required></div>
+        </div>
+        <div class="notice">Bắt đầu với 10 task × 3 lượt như cấu hình mặc định. Model lớn hoặc batch lớn sẽ chạy lâu hơn. Mỗi batch được lưu vào thư mục riêng.</div>
+        <div class="actions"><button id="start" type="submit">Tạo dataset</button><span class="status" id="status">Đang kết nối với Ollama…</span></div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Tiến độ và kết quả</h2>
+      <div class="status" id="progressText">Chưa bắt đầu.</div>
+      <div class="bar"><span id="progressBar"></span></div>
+      <div class="stats">
+        <div class="stat"><span>Lượt đã chấm</span><b id="completed">—</b></div>
+        <div class="stat"><span>Tỷ lệ PASS</span><b id="passRate">—</b></div>
+        <div class="stat"><span>Task có ít nhất một PASS</span><b id="tasksWithPass">—</b></div>
+        <div class="stat"><span>Lượt lỗi gọi model</span><b id="errors">—</b></div>
+      </div>
+      <div class="files" id="files"></div>
+      <div class="foot" id="outputPath"></div>
+    </section>
+  </div>
+  <div class="foot">Giao diện chỉ lắng nghe trên máy này (127.0.0.1). Không cần tải dữ liệu lên dịch vụ bên ngoài.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let timer=null;
+function setNode(stage){const order=['task','model','verify','filter'];document.querySelectorAll('.node').forEach(n=>{const i=order.indexOf(n.dataset.node),s=order.indexOf(stage);n.classList.toggle('done',s>i);n.classList.toggle('active',s===i)})}
+async function loadModels(){try{const r=await fetch('/api/models');const d=await r.json();if(!r.ok)throw Error(d.error);$('model').innerHTML=d.models.map(m=>`<option value="${m}">${m}</option>`).join('');if(d.models.includes('qwen3.5:4b'))$('model').value='qwen3.5:4b';$('status').textContent=`Đã kết nối Ollama · ${d.models.length} model sẵn sàng.`}catch(e){$('model').innerHTML='<option value="">Ollama chưa khả dụng</option>';$('status').textContent=e.message;$('status').classList.add('error')}}
+function addDownloads(runId,files){$('files').innerHTML='';files.forEach(file=>{const a=document.createElement('a');a.href=`/api/download?run=${encodeURIComponent(runId)}&file=${encodeURIComponent(file)}`;a.textContent=file;a.download=file;$('files').appendChild(a)})}
+function render(s){const total=s.total||0,done=s.completed||0,pct=total?Math.min(100,done/total*100):0;$('progressBar').style.width=pct+'%';$('completed').textContent=total?`${done} / ${total}`:'—';$('progressText').textContent=s.error||s.attempt_id?`${s.attempt_id||''} ${s.result||''}`.trim():(s.result||'Chưa bắt đầu.');$('progressText').classList.toggle('error',s.state==='error');$('flowStatus').textContent=s.result||'Chưa có batch đang chạy.';$('start').disabled=s.state==='running';
+  if(s.state==='running'){setNode(done===0?'task':done<total?'model':'verify')}
+  if(s.state==='complete'&&s.summary){setNode('filter');const x=s.summary;$('passRate').textContent=(x.pass_rate_among_completed*100).toFixed(1)+'%';$('tasksWithPass').textContent=`${x.unique_tasks_with_at_least_one_pass} / ${x.task_count_requested}`;$('errors').textContent=x.attempts_errored;$('outputPath').textContent=`Đã lưu tại ${s.output_dir}`;addDownloads(s.run_id,x.files)}
+  if(s.state==='idle'){setNode('');$('passRate').textContent='—';$('tasksWithPass').textContent='—';$('errors').textContent='—'}
+}
+async function poll(){try{const r=await fetch('/api/status');const s=await r.json();render(s);if(s.state!=='running'&&timer){clearInterval(timer);timer=null}}catch(e){$('status').textContent='Mất kết nối tới giao diện local.'}}
+$('runForm').addEventListener('submit',async e=>{e.preventDefault();$('files').innerHTML='';$('outputPath').textContent='';$('passRate').textContent='—';$('tasksWithPass').textContent='—';$('errors').textContent='—';setNode('task');$('start').disabled=true;$('status').textContent='Đang gửi yêu cầu…';const body={model:$('model').value,tasks:+$('tasks').value,samples_per_task:+$('samples').value,seed:+$('seed').value,temperature:+$('temperature').value};try{const r=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.error);$('status').textContent='Batch đã khởi động.';await poll();timer=setInterval(poll,1200)}catch(err){$('status').textContent=err.message;$('status').classList.add('error');$('start').disabled=false}});
+loadModels();poll();
+</script>
+</body>
+</html>

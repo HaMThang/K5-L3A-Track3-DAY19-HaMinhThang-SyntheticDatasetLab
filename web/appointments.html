@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LAB 19 · Appointment Studio</title>
+  <style>
+    :root{color-scheme:dark;--bg:#10131b;--panel:#191e29;--panel2:#202736;--ink:#f2f4fa;--muted:#aab3c5;--line:#313b4c;--blue:#7cb9ff;--mint:#77e0be;--amber:#ffd27a;--red:#ff8f98;font-family:Inter,Segoe UI,system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -15%,#45335c 0,transparent 45%),var(--bg);color:var(--ink);min-height:100vh}main{max-width:1080px;margin:auto;padding:38px 22px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.top a,.downloads a{color:var(--blue);text-decoration:none}.eyebrow{color:var(--mint);font:700 12px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}h1{font-size:clamp(31px,5vw,48px);line-height:1.08;margin:11px 0;letter-spacing:-.04em}.intro{color:var(--muted);max-width:820px;line-height:1.6;margin:0 0 22px}.panel{background:linear-gradient(145deg,rgba(29,36,50,.97),rgba(21,26,37,.97));border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 18px 50px #0003;margin-bottom:16px}.panel h2{font-size:16px;margin:0 0 15px}.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}.node{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px;position:relative;min-height:112px;transition:.2s}.node:not(:last-child):after{content:"→";position:absolute;right:-19px;top:38%;color:#8591a8}.node .n{color:var(--blue);font:700 10px ui-monospace,monospace;margin-bottom:11px}.node b{display:block;margin-bottom:7px}.node small{font-size:12px;color:var(--muted);line-height:1.4;display:block}.node.active{border-color:var(--mint);box-shadow:0 0 0 1px #77e0be44}.node.done{border-color:#77e0be77}.grid{display:grid;grid-template-columns:1fr .9fr;gap:16px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.wide{grid-column:1/-1}.field{display:flex;flex-direction:column;gap:7px}label{font-size:12px;color:var(--muted);font-weight:650}input{width:100%;border:1px solid var(--line);background:#111722;color:var(--ink);border-radius:10px;padding:11px;font:inherit}input:focus{outline:1px solid var(--blue)}.hint{font-size:11px;color:#8792a7;line-height:1.45}.notice{padding:11px 13px;border-left:3px solid var(--amber);background:#ffd27a12;border-radius:0 9px 9px 0;color:var(--muted);font-size:12px;line-height:1.5;margin-top:15px}.key{margin-top:14px;padding:11px 13px;border-radius:10px;font-size:12px;line-height:1.45}.key.ok{color:var(--mint);background:#77e0be12}.key.missing{color:var(--amber);background:#ffd27a12}.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}button{background:var(--mint);color:#10211d;border:0;border-radius:10px;padding:12px 17px;font:inherit;font-size:14px;font-weight:750;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.status{font-size:12px;color:var(--muted);line-height:1.5}.error{color:var(--red)}.bar{height:8px;background:#10151f;border-radius:99px;overflow:hidden;margin:12px 0 16px}.bar span{height:100%;width:0;display:block;background:linear-gradient(90deg,var(--blue),var(--mint));transition:width .25s}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{border:1px solid var(--line);background:#131a26;border-radius:11px;padding:12px}.stat b{font-size:20px;display:block;margin-top:4px}.stat span{font-size:11px;color:var(--muted)}.downloads{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.downloads a{font-size:11px;border:1px solid var(--line);border-radius:8px;padding:8px 9px}.path,.foot{font-size:11px;color:#788398;margin-top:14px}.foot{margin-top:20px}@media(max-width:740px){main{padding:25px 14px}.grid{grid-template-columns:1fr}.flow{grid-template-columns:1fr 1fr;gap:10px}.node:after{display:none!important}.panel{padding:16px}}
+  </style>
+</head>
+<body>
+<main>
+  <div class="top"><div class="eyebrow">Track 3 · Environment 02</div><a href="/">← Môi trường toán học</a></div>
+  <h1>Appointment Studio</h1>
+  <p class="intro">Tạo các yêu cầu đặt lịch giả lập, nhờ Claude chọn slot đáp ứng ràng buộc, rồi dùng verifier xác định để đánh giá. Dữ liệu đều tổng hợp; API key chỉ được backend local đọc từ `.env`.</p>
+
+  <section class="panel">
+    <h2>Luồng tạo và đánh giá dữ liệu</h2>
+    <div class="flow" id="flow">
+      <article class="node" data-node="task"><div class="n">01 · ENVIRONMENT</div><b>Sinh yêu cầu</b><small>Seed tạo lại cùng yêu cầu, thời lượng và lịch trống.</small></article>
+      <article class="node" data-node="claude"><div class="n">02 · ANTHROPIC API</div><b>Claude chọn slot</b><small>Trả JSON chỉ chứa slot_id; key không rời backend.</small></article>
+      <article class="node" data-node="verify"><div class="n">03 · VERIFIER</div><b>So đáp án chuẩn</b><small>PASS nếu chọn slot hợp lệ sớm nhất hoặc NO_SLOT đúng.</small></article>
+      <article class="node" data-node="data"><div class="n">04 · DATASET</div><b>Lọc và lưu</b><small>Tách mẫu đúng, mẫu sai, lỗi API và báo cáo token.</small></article>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Cấu hình batch</h2>
+      <form id="form">
+        <div class="fields">
+          <div class="field wide"><label for="model">Claude model ID</label><input id="model" value="claude-haiku-5-5" maxlength="90" required><span class="hint">Mặc định Haiku 5.5 cho tác vụ phân loại/xếp lịch. Có thể đổi sang model ID khác đang bật trong Anthropic Console.</span></div>
+          <div class="field"><label for="tasks">Số yêu cầu</label><input id="tasks" type="number" min="1" max="25" value="10" required></div>
+          <div class="field"><label for="samples">Lượt mỗi yêu cầu</label><input id="samples" type="number" min="1" max="5" value="2" required></div>
+          <div class="field wide"><label for="seed">Seed</label><input id="seed" type="number" value="29" required></div>
+        </div>
+        <div id="keyStatus" class="key missing">Đang kiểm tra cấu hình API key…</div>
+        <div class="notice">Batch giới hạn 25 mẫu đầu ra (tối đa 100 HTTP requests nếu mỗi mẫu cần đủ lần retry). Mỗi lượt gọi có thể phát sinh chi phí theo token/model; token input/output được ghi vào summary. Không dán key vào ô model hoặc trình duyệt.</div>
+        <div class="actions"><button id="start" type="submit" disabled>Tạo và đánh giá dataset</button><span id="status" class="status">Chưa bắt đầu.</span></div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Tiến độ và kết quả</h2>
+      <div id="progressText" class="status">Chưa bắt đầu.</div><div class="bar"><span id="bar"></span></div>
+      <div class="stats">
+        <div class="stat"><span>Lượt đã xử lý (cả lỗi)</span><b id="completed">—</b></div>
+        <div class="stat"><span>Pass rate</span><b id="pass">—</b></div>
+        <div class="stat"><span>Token input / output</span><b id="tokens">—</b></div>
+        <div class="stat"><span>Lỗi API</span><b id="errors">—</b></div>
+      </div>
+      <div id="downloads" class="downloads"></div><div id="output" class="path"></div>
+    </section>
+  </div>
+  <div class="foot">Chạy từ repo bằng <code>python src/webapp.py</code>, sau đó mở <code>http://127.0.0.1:8878/appointments</code>. Dừng server bằng Ctrl+C. Trang chỉ được phục vụ trên loopback.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let timer=null;
+function setFlow(stage){const order=['task','claude','verify','data'];document.querySelectorAll('.node').forEach(n=>{const i=order.indexOf(n.dataset.node),s=order.indexOf(stage);n.classList.toggle('done',s>i);n.classList.toggle('active',s===i)})}
+function links(runId,names){$('downloads').replaceChildren();names.forEach(name=>{const a=document.createElement('a');a.href=`/api/appointments/download?run=${encodeURIComponent(runId)}&file=${encodeURIComponent(name)}`;a.download=name;a.textContent=name;$('downloads').append(a)})}
+function render(s){const total=s.total||0,done=s.completed||0;$('bar').style.width=(total?Math.min(100,100*done/total):0)+'%';$('completed').textContent=total?`${done} / ${total}`:'—';$('progressText').textContent=s.error||s.attempt_id?`${s.attempt_id||''} ${s.result||''}`.trim():(s.result||'Chưa bắt đầu.');$('progressText').classList.toggle('error',s.state==='error');$('start').disabled=s.state==='running'||!s.api_key_configured;$('model').value=$('model').value||s.default_model;
+  $('keyStatus').className='key '+(s.api_key_configured?'ok':'missing');$('keyStatus').textContent=s.api_key_configured?'Đã tìm thấy ANTHROPIC_API_KEY ở backend local. Key không được gửi về trình duyệt.':'Chưa có API key. Tạo .env từ .env.example, điền key trong file cục bộ rồi tải lại trang.';
+  if(s.state==='running')setFlow(done===0?'task':done<total?'claude':'verify');
+  if((s.state==='complete'||s.state==='partial'||s.state==='error')&&s.summary){setFlow(s.state==='error'?'claude':'data');$('pass').textContent=s.summary.attempts_completed?(100*s.summary.pass_rate_among_completed).toFixed(1)+'%':'—';$('tokens').textContent=`${s.summary.input_tokens_total} / ${s.summary.output_tokens_total}`;$('errors').textContent=s.summary.attempts_errored;links(s.run_id,s.summary.files);$('output').textContent=`Đã lưu tại ${s.output_dir}`}
+  if(s.state==='error')setFlow('claude')
+}
+async function poll(){try{const r=await fetch('/api/appointments/status');render(await r.json())}catch(e){$('status').textContent='Không kết nối được server local.'}}
+$('form').addEventListener('submit',async e=>{e.preventDefault();$('downloads').replaceChildren();$('output').textContent='';$('pass').textContent='—';$('tokens').textContent='—';$('errors').textContent='—';$('status').textContent='Đang khởi tạo batch…';setFlow('task');const payload={model:$('model').value.trim(),tasks:+$('tasks').value,samples_per_task:+$('samples').value,seed:+$('seed').value};try{const r=await fetch('/api/appointments/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),d=await r.json();if(!r.ok)throw Error(d.error);$('status').textContent='Batch đã bắt đầu.';await poll();if(!timer)timer=setInterval(async()=>{await poll();const s=await fetch('/api/appointments/status').then(x=>x.json());if(s.state!=='running'){clearInterval(timer);timer=null}},1300)}catch(err){$('status').textContent=err.message;$('status').classList.add('error')}});
+poll();setInterval(poll,4000);
+</script>
+</body>
+</html>

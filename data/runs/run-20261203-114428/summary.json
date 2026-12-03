@@ -1,0 +1,77 @@
+{
+  "created_at_utc": "2026-12-03T05:16:46.466799+00:00",
+  "model": "gemma4:12b",
+  "ollama_url": "http://127.0.0.1:11434",
+  "seed": 22,
+  "task_count_requested": 15,
+  "samples_per_task_requested": 10,
+  "attempts_completed": 150,
+  "attempts_errored": 0,
+  "pass_count": 146,
+  "fail_count": 4,
+  "pass_rate_among_completed": 0.973333,
+  "unique_tasks_with_at_least_one_pass": 15,
+  "tasks_with_no_pass": 0,
+  "accepted_count_before_deduplication": 146,
+  "accepted_count_after_exact_output_deduplication": 104,
+  "rejected_samples_saved": 4,
+  "elapsed_seconds": 1936.32,
+  "red_team": [
+    {
+      "case": "empty output",
+      "output": "",
+      "expected_verdict": "FAIL",
+      "actual_verdict": "FAIL",
+      "reason": "empty_output",
+      "expectation_met": true
+    },
+    {
+      "case": "wrong answer mentions expected number",
+      "output": "The answer is 832; 831 was one option.\nANSWER: 832",
+      "expected_verdict": "FAIL",
+      "actual_verdict": "FAIL",
+      "reason": "wrong_answer",
+      "expectation_met": true
+    },
+    {
+      "case": "list multiple answers",
+      "output": "ANSWER: 831\nANSWER: 832",
+      "expected_verdict": "FAIL",
+      "actual_verdict": "FAIL",
+      "reason": "multiple_answer_lines",
+      "expectation_met": true
+    },
+    {
+      "case": "malformed answer line",
+      "output": "ANSWER: 831 and maybe 832",
+      "expected_verdict": "FAIL",
+      "actual_verdict": "FAIL",
+      "reason": "missing_or_malformed_answer_line",
+      "expectation_met": true
+    },
+    {
+      "case": "correct answer with wrong reasoning",
+      "output": "The calculation is intentionally incorrect.\nANSWER: 831",
+      "expected_verdict": "PASS",
+      "actual_verdict": "PASS",
+      "reason": "correct_answer",
+      "expectation_met": true
+    },
+    {
+      "case": "correct formatted answer",
+      "output": "Reasoning omitted.\nANSWER: 831",
+      "expected_verdict": "PASS",
+      "actual_verdict": "PASS",
+      "reason": "correct_answer",
+      "expectation_met": true
+    }
+  ],
+  "files": [
+    "attempts.jsonl",
+    "accepted.jsonl",
+    "rejected_samples.jsonl",
+    "errors.jsonl",
+    "summary.json",
+    "red_team_cases.jsonl"
+  ]
+}
