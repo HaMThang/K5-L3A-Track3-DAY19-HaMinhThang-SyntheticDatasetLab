@@ -46,3 +46,5 @@ Mã thực hành nằm trong `src/`; dữ liệu và thống kê được lưu t
 Batch mẫu đã chạy với `qwen3.5:4b` (seed 19, 10 task × 3 lượt): 30/30 PASS, 0 lỗi gọi model, 10/10 task có ít nhất một PASS; thời gian chạy khoảng 9 phút 38 giây. Kết quả nằm ở [`data/run/summary.json`](data/run/summary.json). Batch này không sinh mẫu FAIL tự nhiên; các ca verifier mô phỏng được lưu riêng ở `data/run/red_team_cases.jsonl`, không tính là dữ liệu do model sinh.
 
 Batch xếp lịch đã chạy với Claude Haiku 5.5 (seed 29, 10 task × 2 lượt): 19/20 PASS, 1 FAIL do chọn slot không hợp lệ, 0 lỗi API; cả 10 task đều có ít nhất một PASS. Batch dùng 18,050 input token và 1,198 output token. Dataset nằm trong [`data/appointments/runs/haiku-20261203-seed29`](data/appointments/runs/haiku-20261203-seed29); file đã gộp output trùng trong cùng task có 10 dòng.
+
+AI coding assistant được dùng để tổng hợp số liệu và biên tập báo cáo nhóm trong `TEAM.md`; các số liệu được đối chiếu với file kết quả đã lưu.
